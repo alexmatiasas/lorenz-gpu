@@ -1,0 +1,15 @@
+If:
+  PathMatch: .*\.(cu|cuh)$
+CompileFlags:
+  Compiler: /opt/homebrew/opt/llvm/bin/clang++
+  Add:
+    - -xcuda
+    - --cuda-path=/Users/alexmatias/cuda-headers/local/cuda-13.0/targets/x86_64-linux
+    - --cuda-gpu-arch=sm_75
+    - -I/Users/alexmatias/cuda-headers/local/cuda-13.0/targets/x86_64-linux/include
+    - -nocudalib
+    - -std=c++20
+    - -D__CUDACC__
+
+Completion:
+  HeaderInsertion: Never
