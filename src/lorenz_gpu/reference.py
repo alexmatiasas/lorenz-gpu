@@ -7,9 +7,6 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
-dt = 0.01
-N = 10_000
-
 
 @dataclass(frozen=True)
 class LorenzParams:
@@ -29,7 +26,7 @@ def lorenz_rhs(
     - dy / dt = x * (rho - z) - y
     - dz / dt = x * y - beta * z
     """
-    if state.ndim != 2 and state.shape[1] != 3:
+    if state.ndim != 2 or state.shape[1] != 3:
         raise ValueError(
             f"The dimensions of the state are different that 2 (state.ndim = {state.ndim}) or the shape is distinct to (N, 3) (state.shape = {state.shape})"
         )
@@ -50,7 +47,16 @@ def rk4_step(
     state: npt.NDArray[np.float64], dt: float, params: LorenzParams = LorenzParams()
 ) -> npt.NDArray[np.float64]:
     """
-    This uses the previous function
+    This function calculates the coefficients for the runge kutta method of 4th order
+    and then returns de results for the next step of the procedure
+
+    Input:
+        state: initial state of the system
+        dt: step of time for the procedure
+        params: LorenzParams used for the Lorenz problem we're solving trough this
+        method
+    Out:
+        array that represents the state of the next step
     """
     if dt <= 0:
         raise ValueError("dt must be greater than 0")
@@ -59,10 +65,6 @@ def rk4_step(
     k3 = lorenz_rhs(state + k2 * dt / 2, params)
     k4 = lorenz_rhs(state + k3 * dt, params)
     out = state + (k1 + 2 * k2 + 2 * k3 + k4) * dt / 6
-
-    assert out.shape == state.shape, (
-        f"Not obtained the same shape from state ({state.shape})  for the output ({out.shape})"
-    )
 
     return out
 
@@ -74,7 +76,15 @@ def simulate(
     params: LorenzParams = LorenzParams(),
 ) -> npt.NDArray[np.float64]:
     """
-    Returns the final state
+    Simulate the runge kutta 4th order for the lorenz equation for a n_steps amount of loop
+    and a determined step size dt.
+    Input:
+        state0: initial state of the system represented by a numpy array
+        dt: size step for the procedure of the runge kutta method
+        n_steps: amount of stepts till the ending time
+        params: LorenzParams for the determined Lorenz equation we're solving
+    Out:
+        array that represents the final state for the system after n_steps steps of size dt.
     """
     if dt <= 0:
         raise ValueError("dt must be greater than 0")
@@ -86,15 +96,7 @@ def simulate(
         raise ValueError("n_steps must be greater than 0")
 
     state = np.asarray(state0, dtype=np.float64)
-    for step in range(n_steps):
+    for _ in range(n_steps):
         state = rk4_step(state, dt, params)
 
     return state
-
-
-def main():
-    simulate(np.array([[1, 1, 1]]), 0.01, 100)
-
-
-if __name__ == "__main__":
-    main()
