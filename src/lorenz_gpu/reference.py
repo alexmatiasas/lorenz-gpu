@@ -27,9 +27,7 @@ def lorenz_rhs(
     - dz / dt = x * y - beta * z
     """
     if state.ndim != 2 or state.shape[1] != 3:
-        raise ValueError(
-            f"The dimensions of the state are different that 2 (state.ndim = {state.ndim}) or the shape is distinct to (N, 3) (state.shape = {state.shape})"
-        )
+        raise ValueError(f"state must have shape (N, 3), got {state.shape}")
 
     x, y, z = state[:, 0], state[:, 1], state[:, 2]
     dx = params.sigma * (y - x)
@@ -37,9 +35,6 @@ def lorenz_rhs(
     dz = x * y - params.beta * z
     out = np.stack([dx, dy, dz], axis=1)
 
-    assert out.shape == state.shape, (
-        f"Not obtained the same shape from state ({state.shape})  for the output ({out.shape})"
-    )
     return out
 
 
@@ -48,12 +43,12 @@ def rk4_step(
 ) -> npt.NDArray[np.float64]:
     """
     This function calculates the coefficients for the runge kutta method of 4th order
-    and then returns de results for the next step of the procedure
+    and then returns the results for the next step of the procedure
 
     Input:
         state: initial state of the system
         dt: step of time for the procedure
-        params: LorenzParams used for the Lorenz problem we're solving trough this
+        params: LorenzParams used for the Lorenz problem we're solving through this
         method
     Out:
         array that represents the state of the next step
@@ -81,7 +76,7 @@ def simulate(
     Input:
         state0: initial state of the system represented by a numpy array
         dt: size step for the procedure of the runge kutta method
-        n_steps: amount of stepts till the ending time
+        n_steps: amount of steps till the ending time
         params: LorenzParams for the determined Lorenz equation we're solving
     Out:
         array that represents the final state for the system after n_steps steps of size dt.
